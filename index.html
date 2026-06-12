@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harem Finans - Canlı Altın ve Döviz Piyasası</title>
+    <style>
+        /* Genel Sayfa Tasarımı (Harem Altın Tarzı Modern Koyu Tema) */
+        body {
+            background-color: #0d1117;
+            color: #c9d1d9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #21262d;
+            padding-bottom: 20px;
+        }
+
+        header h1 {
+            color: #ff9f43;
+            margin: 0 0 5px 0;
+            font-size: 2.5rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        header p {
+            color: #8b949e;
+            margin: 0;
+        }
+
+        /* Vitrin Grid Yapısı */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background-color: #161b22;
+            padding: 15px 20px;
+            border-radius: 8px;
+            border: 1px solid #30363d;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s, border-color 0.2s, background-color 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            border-color: #ff9f43;
+        }
+
+        .card h3 {
+            margin: 0 0 10px 0;
+            font-size: 1rem;
+            color: #f0f6fc;
+        }
+
+        .card .price-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card .price-label {
+            font-size: 0.8rem;
+            color: #8b949e;
+        }
+
+        .card .price {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2ea44f;
+            margin: 0;
+            transition: color 0.2s;
+        }
+
+        /* Fiyat değişim efektleri */
+        .price-up {
+            color: #2ea44f !important; /* Yeşil */
+        }
+
+        .price-down {
+            color: #f85149 !important; /* Kırmızı */
+        }
+
+        /* İşlem ve Grid Alanı */
+        .main-content {
+            display: flex;
+            gap: 20px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .converter-section {
+            flex: 1;
+            min-width: 300px;
+            background-color: #161b22;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #30363d;
+            height: fit-content;
+        }
+
+        .converter-section h2 {
+            color: #ff9f43;
+            margin-top: 0;
+            font-size: 1.3rem;
+        }
+
+        .grid-view-section {
+            flex: 2;
+            min-width: 500px;
+            background-color: #161b22;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #30363d;
+        }
+
+        .grid-view-section h3 {
+            color: #ff9f43;
+            margin-top: 0;
+        }
+
+        /* Form Elemanları */
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            font-size: 15px;
+            border-radius: 6px;
+            border: 1px solid #30363d;
+            background-color: #21262d;
+            color: #f0f6fc;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: #2ea44f;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+            margin-bottom: 0;
+        }
+
+        button:hover {
+            background-color: #2c974b;
+        }
+
+        /* Tablo (DataGrid) Tasarımı */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #21262d;
+            font-size: 0.95rem;
+        }
+
+        th {
+            background-color: #21262d;
+            color: #ff9f43;
+        }
+
+        tr:hover {
+            background-color: #1f242c;
+        }
+
+        /* Harem Akıllı Asistan Tasarımı */
+        .assistant-container {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            z-index: 9999;
+        }
+
+        .chat-btn {
+            background: #ff9f43;
+            color: #0d1117;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255,159,67,0.3);
+            width: auto;
+        }
+
+        .chat-window {
+            width: 330px;
+            height: 420px;
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.6);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .chat-header {
+            background: #ff9f43;
+            color: #0d1117;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .chat-header button {
+            background: none;
+            border: none;
+            color: #0d1117;
+            font-weight: bold;
+            cursor: pointer;
+            width: auto;
+            margin: 0;
+            padding: 0;
+        }
+
+        .chat-body {
+            flex: 1;
+            padding: 12px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background-color: #0d1117;
+        }
+
+        .chat-body p {
+            padding: 8px 12px;
+            border-radius: 6px;
+            max-width: 80%;
+            font-size: 0.9rem;
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        .bot-msg {
+            background: #21262d;
+            color: #c9d1d9;
+            align-self: flex-start;
+        }
+
+        .user-msg {
+            background: #ff9f43;
+            color: #0d1117;
+            align-self: flex-end;
+        }
+
+        .chat-footer {
+            display: flex;
+            padding: 10px;
+            background: #161b22;
+            border-top: 1px solid #30363d;
+        }
+
+        .chat-footer input {
+            flex: 1;
+            margin-bottom: 0;
+            padding: 8px;
+        }
+
+        .chat-footer button {
+            width: auto;
+            margin-left: 5px;
+            padding: 0 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>HAREM FİNANS</h1>
+            <p>Canlı Sarraf Vitrini ve Akıllı Portföy Takibi</p>
+        </header>
+
+        <div class="grid">
+            <div class="card" id="card-USD">
+                <h3>USD / TRY (Dolar)</h3>
+                <div class="price-group"><span class="price-label">Satış:</span><p class="price" id="v-USD">36.45 TL</p></div>
+            </div>
+            <div class="card" id="card-EUR">
+                <h3>EUR / TRY (Euro)</h3>
+                <div class="price-group"><span class="price-label">Satış:</span><p class="price" id="v-EUR">38.20 TL</p></div>
+            </div>
+            <div class="card" id="card-GA24">
+                <h3>24 Ayar Gram Altın</h3>
+                <div class="price-group"><span class="price-label">Satış:</span><p class="price" id="v-GA24">3,120.00 TL</p></div>
+            </div>
+            <div class="card" id="card-GA22">
+                <h3>22 Ayar Gram Altın</h3>
+                <div class="price-group"><span class="price-label">Satış:</span><p class="price" id="v-GA22">2,860.00 TL</p></div>
+            </div>
+            <div class="card" id="card-CEYREK">
+                <h3>Çeyrek Altın (Yeni)</h3>
+                <div class="price-group"><span class="price-label">Satış:</span><p class="price" id="v-CEYREK">5,150.00 TL</p></div>
+            </div>
+            <div class="card" id="card-YARIM">
+                <h3>Yarım Altın (Yeni)</h3>
+                <div class="price-group"><span class="price-label">Satış:</span><p class="price" id="v-YARIM">10,300.00 TL</p></div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="converter-section">
+                <h2>Sarraf İşlem Girişi</h2>
+                <label style="font-size: 0.85rem; color: #8b949e;">Miktar / Adet:</label>
+                <input type="number" id="amount" value="1" min="1">
+                
+                <label style="font-size: 0.85rem; color: #8b949e;">Ürün Seçiniz:</label>
+                <select id="currency-select">
+                    <option value="USD">Dolar ($)</option>
+                    <option value="EUR">Euro (€)</option>
+                    <option value="GA24">24 Ayar Gram Altın</option>
+                    <option value="GA22">22 Ayar Gram Altın</option>
+                    <option value="CEYREK">Çeyrek Altın</option>
+                    <option value="YARIM">Yarım Altın</option>
+                </select>
+
+                <button onclick="tabloyaEkle()">Müşteri Sepetine / Grid'e Ekle</button>
+            </div>
+
+            <div class="grid-view-section">
+                <h3>Anlık Fiş Geçmişi (DataGrid)</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Saat</th>
+                            <th>Ürün Tipi</th>
+                            <th>Miktar/Adet</th>
+                            <th>Toplam Tutar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="data-grid-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="assistant-container">
+        <button id="assistant-toggle-btn" class="chat-btn">💬 Harem Asistanına Sor</button>
+        
+        <div id="chat-window" class="chat-window hidden">
+            <div class="chat-header">
+                <span>Harem Yapay Zeka Asistanı</span>
+                <button id="close-chat">X</button>
+            </div>
+            <div class="chat-body" id="chat-body">
+                <p class="bot-msg">Merhaba! Harem Finans asistanıyım. Altın fiyatlarını sorabilir veya hesaplama yaptırabilirsin. Örn: "5 çeyrek altın ne kadar?"</p>
+            </div>
+            <div class="chat-footer">
+                <input type="text" id="user-input" placeholder="Sorunuzu buraya yazın...">
+                <button id="send-btn">Sor</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Harem Altın Başlangıç Fiyatları
+        const kurlar = {
+            USD: 36.45,
+            EUR: 38.20,
+            GA24: 3120.00,
+            GA22: 2860.00,
+            CEYREK: 5150.00,
+            YARIM: 10300.00
+        };
+
+        const birimIsimleri = {
+            USD: "Dolar ($)",
+            EUR: "Euro (€)",
+            GA24: "24 Ayar Gram Altın",
+            GA22: "22 Ayar Gram Altın",
+            CEYREK: "Çeyrek Altın",
+            YARIM: "Yarım Altın"
+        };
+
+        // Ekran Fiyatlarını Arayüze Basan Fonksiyon
+        function fiyatlariAyarla() {
+            for (let anahtar in kurlar) {
+                const element = document.getElementById('v-' + anahtar);
+                if(element) {
+                    element.innerText = kurlar[anahtar].toLocaleString('tr-TR', { minimumFractionDigits: 2 }) + " TL";
+                }
+            }
+        }
+        fiyatlariAyarla();
+
+        // --- CANLI SİMÜLASYON MOTORU (TIMER) ---
+        // Her 3 saniyede bir fiyatları rastgele küçük oranlarda değiştirir
+        setInterval(() => {
+            for (let anahtar in kurlar) {
+                const eskiFiyat = kurlar[anahtar];
+                
+                // Rastgele değişim oranı hesapla (-0.15% ile +0.20% arası küçük dalgalanmalar)
+                const degisimOrani = (Math.random() * 0.35 - 0.15) / 100;
+                kurlar[anahtar] = eskiFiyat * (1 + degisimOrani);
+
+                const element = document.getElementById('v-' + anahtar);
+                if(element) {
+                    element.innerText = kurlar[anahtar].toLocaleString('tr-TR', { minimumFractionDigits: 2 }) + " TL";
+                    
+                    // Fiyat arttıysa yeşil, düştüyse kırmızı efekt veriyoruz
+                    if (kurlar[anahtar] > eskiFiyat) {
+                        element.className = "price price-up";
+                    } else {
+                        element.className = "price price-down";
+                    }
+                }
+            }
+        }, 3000); // 3000 milisaniye = 3 Saniye
+
+        // DataGrid'e Ekleme Fonksiyonu
+        function tabloyaEkle() {
+            const miktar = parseFloat(document.getElementById('amount').value) || 0;
+            const secilenDoviz = document.getElementById('currency-select').value;
+            
+            if(miktar <= 0) {
+                alert("Lütfen geçerli bir miktar girin!");
+                return;
+            }
+
+            const toplam = miktar * kurlar[secilenDoviz];
+            const simdi = new Date().toLocaleTimeString('tr-TR');
+            const tabloGovdesi = document.getElementById('data-grid-body');
+
+            const yeniSatir = `
+                <tr>
+                    <td>${simdi}</td>
+                    <td>${birimIsimleri[secilenDoviz]}</td>
+                    <td>${miktar}</td>
+                    <td style="color: #2ea44f; font-weight: bold;">${toplam.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} TL</td>
+                </tr>
+            `;
+
+            tabloGovdesi.innerHTML = yeniSatir + tabloGovdesi.innerHTML;
+        }
+
+        // --- ASİSTAN LOGIC (CHAT SİSTEMİ) ---
+        const toggleBtn = document.getElementById('assistant-toggle-btn');
+        const chatWindow = document.getElementById('chat-window');
+        const closeBtn = document.getElementById('close-chat');
+        const sendBtn = document.getElementById('send-btn');
+        const userInput = document.getElementById('user-input');
+        const chatBody = document.getElementById('chat-body');
+
+        toggleBtn.addEventListener('click', () => { chatWindow.classList.remove('hidden'); toggleBtn.classList.add('hidden'); });
+        closeBtn.addEventListener('click', () => { chatWindow.classList.add('hidden'); toggleBtn.classList.remove('hidden'); });
+
+        sendBtn.addEventListener('click', mesajGonder);
+        userInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') mesajGonder(); });
+
+        function mesajGonder() {
+            const text = userInput.value.trim();
+            if (text === "") return;
+
+            ekranaMesajEkle(text, 'user-msg');
+            userInput.value = "";
+
+            setTimeout(() => {
+                const cevap = asistanCevapUret(text.toLowerCase());
+                ekranaMesajEkle(cevap, 'bot-msg');
+            }, 400);
+        }
+
+        function ekranaMesajEkle(mesaj, sinif) {
+            const p = document.createElement('p');
+            p.classList.add(sinif);
+            p.innerText = metniTemizle(mesaj);
+            chatBody.appendChild(p);
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        function metniTemizle(metin) { return metin; }
+
+        function asistanCevapUret(soru) {
+            if (soru.includes('çeyrek')) {
+                if(soru.match(/\d+/)) return hesaplaAsistan(soru, 'CEYREK', 'çeyrek altın');
+                return `Harem piyasasında Çeyrek Altın satış fiyatı şu an: ${kurlar.CEYREK.toFixed(2)} TL.`;
+            } else if (soru.includes('yarım')) {
+                if(soru.match(/\d+/)) return hesaplaAsistan(soru, 'YARIM', 'yarım altın');
+                return `Harem piyasasında Yarım Altın satış fiyatı şu an: ${kurlar.YARIM.toFixed(2)} TL.`;
+            } else if (soru.includes('24 ayar') || soru.includes('gram altın')) {
+                if(soru.match(/\d+/)) return hesaplaAsistan(soru, 'GA24', '24 ayar gram altın');
+                return `24 Ayar Has Gram Altın şu an: ${kurlar.GA24.toFixed(2)} TL.`;
+            } else if (soru.includes('22 ayar')) {
+                if(soru.match(/\d+/)) return hesaplaAsistan(soru, 'GA22', '22 ayar gram altın');
+                return `22 Ayar Gram Altın şu an: ${kurlar.GA22.toFixed(2)} TL.`;
+            } else if (soru.includes('dolar') || soru.includes('usd')) {
+                if(soru.match(/\d+/)) return hesaplaAsistan(soru, 'USD', 'dolar');
+                return `Anlık Dolar kuru şu an: ${kurlar.USD.toFixed(2)} TL.`;
+            } else if (soru.includes('euro')) {
+                if(soru.match(/\d+/)) return hesaplaAsistan(soru, 'EUR', 'euro');
+                return `Anlık Euro kuru şu an: ${kurlar.EUR.toFixed(2)} TL.`;
+            } else if (soru.includes('merhaba') || soru.includes('selam')) {
+                return "Selam! Ben Harem Finans yardımcınız. Altın ve döviz hesaplamaları için emrinizdeyim.";
+            } else {
+                return "Harem piyasasındaki altın türlerini (çeyrek, yarım, 24 ayar) veya dövizleri sorabilirsiniz. Örn: '10 dolar kaç TL?'";
+            }
+        }
+
+        function hesaplaAsistan(soru, kod, isim) {
+            const miktar = parseInt(soru.match(/\d+/)[0]);
+            const sonuc = miktar * kurlar[kod];
+            return `${miktar} adet/gram ${isim} güncel kurdan toplamda ${sonuc.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} TL yapmaktadır.`;
+        }
+    </script>
+</body>
+</html>
